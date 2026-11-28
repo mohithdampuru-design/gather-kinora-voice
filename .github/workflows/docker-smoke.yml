@@ -16,7 +16,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          curl --fail --retry 15 --retry-connrefused --retry-delay 2 http://localhost:3000/ -o /tmp/gather.html
+          curl --fail --retry 15 --retry-all-errors --retry-connrefused --retry-delay 2 http://localhost:3000/ -o /tmp/gather.html
           grep -q 'Gather' /tmp/gather.html
           curl --fail http://localhost:3000/app.mjs -o /tmp/gather-app.mjs
           curl --fail http://localhost:3000/api/health -o /tmp/health.json
