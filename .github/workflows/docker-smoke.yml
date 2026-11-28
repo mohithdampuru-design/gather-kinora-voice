@@ -1,0 +1,37 @@
+name: Docker smoke test
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and start with documented command
+        run: docker compose up --build -d
+      - name: Verify pages and real API responses without secrets
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --retry 15 --retry-connrefused --retry-delay 2 http://localhost:3000/ -o /tmp/gather.html
+          grep -q 'Gather' /tmp/gather.html
+          curl --fail http://localhost:3000/app.mjs -o /tmp/gather-app.mjs
+          curl --fail http://localhost:3000/api/health -o /tmp/health.json
+          node -e "const h=JSON.parse(require('fs').readFileSync('/tmp/health.json')); if(h.configured!==false||h.provider!=='sarvam')process.exit(1)"
+          code=$(curl -s -o /tmp/voice.json -w '%{http_code}' -X POST http://localhost:3000/api/speak -H 'Origin: http://localhost:3000' -H 'Content-Type: application/json' --data '{"text":"Hello","language":"en-IN"}')
+          test "$code" = 503
+          for path in /.env /_worker.js /sarvam-worker.mjs /account-tests.mjs; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:3000$path")
+            test "$code" = 404
+          done
+      - name: Run automated suite inside container
+        run: docker compose exec -T gather node --test 'app/*-tests.mjs'
+      - name: Container logs
+        if: always()
+        run: docker compose logs
+      - name: Clean up
+        if: always()
+        run: docker compose down
