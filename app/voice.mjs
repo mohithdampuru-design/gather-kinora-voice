@@ -1,0 +1,7 @@
+export function recognitionMessage(code){return ({'not-allowed':'Microphone access was blocked. Allow the microphone for this site in your browser settings, then try again.','service-not-allowed':'This browser is not allowing its speech recognition service. Open this same local address in Chrome or Edge and retry.','audio-capture':'No working microphone was found. Check that your microphone is connected and selected.','network':'The browser speech service could not connect. Check your connection and retry. This is separate from OpenAI API credits.','no-speech':'No speech was heard. Move closer to the microphone and try again.','language-not-supported':'This browser speech service does not support the selected language. Try English or another supported language.','aborted':'Listening stopped. Tap the microphone to try again.'})[code]||`Speech recognition failed (${code||'unknown'}). Retry or check your browser microphone settings.`}
+export function parseSpokenAmount(text){
+ const normalized=String(text).toLowerCase().replace(/[०-९೦-೯౦-౯]/g,c=>String(c.charCodeAt(0)-(c>='౦'&&c<='౯'?0xc66:c>='೦'&&c<='೯'?0xce6:0x966))).replace(/(?:rupees?|rs\.?|₹|రూపాయలు|रुपये|ರೂಪಾಯಿ)/gi,'').trim().replace(/,/g,'');
+ if(!/^\d+(?:\.\d{1,2})?$/.test(normalized))return null;
+ const value=Number(normalized);return value>0&&value<=10000000?value:null;
+}
+export function dueReminders(items,now,notified){return items.filter(x=>x.type==='task'&&!x.done&&x.remindAt&&!notified.has(x.id)&&Number.isFinite(Date.parse(x.remindAt))&&Date.parse(x.remindAt)<=now)}

@@ -1,0 +1,7 @@
+name = "gather-daily-reports"
+main = "report-scheduler.mjs"
+compatibility_date = "2026-11-27"
+# UTC: 07:00 IST and 20:00 IST
+[triggers]
+crons = ["30 1 * * *", "30 14 * * *"]
+# Required secret: REPORT_DISPATCH_KEY, matching the website's encrypted secret.

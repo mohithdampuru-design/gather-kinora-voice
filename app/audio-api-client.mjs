@@ -1,0 +1,3 @@
+import {commandIntent} from './voice-commands.mjs';
+// Voice confirmation is exact and conservative; ambiguous speech never saves data.
+export function confirmationIntent(text){if(commandIntent(text)==='save')return 'save';const value=String(text).trim().toLowerCase().replace(/[.!?।]+$/u,'').trim();if(['yes','yes save','save','confirm','confirm save','అవును','సేవ్ చేయి','అవును సేవ్ చేయి','हाँ','हां','सेव करो','हाँ सेव करो','ಹೌದು','ಉಳಿಸಿ','ಹೌದು ಉಳಿಸಿ','ஆம்','சேமி','ஆம் சேமி','അതെ','സേവ് ചെയ്യുക','അതെ സേവ് ചെയ്യുക'].includes(value))return 'save';if(['no','cancel','discard','వద్దు','రద్దు','नहीं','रद्द करो','ಬೇಡ','ರದ್ದು','இல்லை','ரத்து','ഇല്ല','റദ്ദാക്കുക'].includes(value))return 'cancel';return 'unclear'}
