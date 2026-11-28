@@ -1,3 +1,4 @@
+import {normalizeAnswer} from './spoken-values.mjs';
 import {initLiveClock,resetInstructions} from './interface-help.mjs';
 import {SpeechCache} from './speech-cache.mjs';
 import {voiceHelp,isRepeat,correctionIntent,correctedDraft,helpExamples} from './voice-help.mjs';
@@ -102,7 +103,7 @@ async function capture(field,isAmount,button){
  if(active&&active.step<2&&wizard===active&&field.isConnected)$('#modal-body .modal-actions .primary')?.click();
  }});
 }
-async function normalizeVoice(text,kind){const response=await fetch('/api/voice-value',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,kind})});const data=await response.json();if(!response.ok)throw Error(data.error);return data}
+async function normalizeVoice(text,kind){return normalizeAnswer(text,kind,async(text,kind)=>{const response=await fetch('/api/voice-value',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,kind})});const data=await response.json();if(!response.ok)throw Error(data.error);return data})}
 async function paidNormalizeVoice(text,kind){const response=await fetch('/api/voice-value',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,kind})});const data=await response.json();if(!response.ok)throw Error(data.error);return data}
 function captureDate(){const active=wizard,button=$('#voice-date');stopAudio();if('speechSynthesis'in window)speechSynthesis.cancel();recordVoice({language:lang,onState:text=>{if(button.isConnected)button.textContent=text},onError:error,onTranscript:async transcript=>{if(wizard!==active)return;if(await handleWizardHelp(transcript,active))return;const value=await normalizeVoice(transcript,'date');if(value.question||!value.date)throw Error(value.question||'Please say the date again.');$('#date-answer').value=value.date;if(active.type==='task'){if(!value.time)throw Error('Please include a reminder time, such as tomorrow at six in the evening.');$('#reminder-time').value=value.time}error('Heard: '+transcript);$('#modal-body .modal-actions .primary').click()}})}
 function captureConfirmation(){const active=wizard,button=$('#voice-confirm');stopAudio();if('speechSynthesis'in window)speechSynthesis.cancel();recordVoice({language:lang,onState:text=>{if(button.isConnected)button.textContent=text},onError:error,onTranscript:async transcript=>{if(wizard!==active)return;if(await handleWizardHelp(transcript,active))return;const intent=confirmationIntent(transcript);if(intent==='save')$('#modal-body .modal-actions .primary').click();else if(intent==='cancel')closeModal();else{error('Please say Yes / Confirm save, or No / Cancel. Nothing was saved.');say(speechText(lang,'unclear'),lang)}}})}
